@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Track And Trace JAPAN</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f7f8fa;
+      margin: 0;
+      padding: 0;
+      color: #333;
+    }
+
+    /* Navbar & Header */
+    .header {
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 30px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .logo {
+      font-size: 20px;
+      font-weight: 400;
+      color: #333;
+    }
+    .desktop-nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .desktop-nav a {
+      text-decoration: none;
+      color: #333;
+      padding: 8px 15px;
+      font-size: 15px;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    .desktop-nav a.active {
+      background-color: #1a1a1a;
+      color: #fff;
+    }
+    .menu-icon, .search-icon {
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .menu-icon { display: none; }
+
+    /* Mobile Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: -280px;
+      width: 250px;
+      height: 100vh;
+      background: #f7f8fa;
+      box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+      transition: left 0.3s ease;
+      z-index: 1000;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+    .sidebar.open { left: 0; }
+    .close-btn {
+      font-size: 24px;
+      cursor: pointer;
+      margin-bottom: 20px;
+      align-self: flex-start;
+    }
+    .sidebar a {
+      text-decoration: none;
+      color: #333;
+      padding: 12px 15px;
+      margin-bottom: 5px;
+      font-size: 16px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .sidebar a.active {
+      background-color: #1a1a1a;
+      color: #fff;
+    }
+    .overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.4);
+      z-index: 999;
+      display: none;
+    }
+    .overlay.open { display: block; }
+
+    /* Page Container */
+    .page { display: none; padding: 30px 20px; max-width: 600px; margin: 0 auto; }
+    .page.active { display: block; }
+
+    /* Search Tracking Box */
+    .tracking-box {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .tracking-box input {
+      width: calc(100% - 100px);
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 4px 0 0 4px;
+      font-size: 16px;
+      font-family: 'Sarabun', sans-serif;
+      box-sizing: border-box;
+      outline: none;
+    }
+    .tracking-box button {
+      width: 90px;
+      padding: 12px;
+      background: #1a1a1a;
+      color: #fff;
+      border: none;
+      border-radius: 0 4px 4px 0;
+      font-size: 16px;
+      font-family: 'Sarabun', sans-serif;
+      cursor: pointer;
+      margin-left: -5px;
+    }
+
+    /* Timeline CSS */
+    .timeline-container { margin-top: 30px; }
+    .tracking-number-title {
+      font-size: 18px;
+      color: #333;
+      border-bottom: 2px solid #4ab3d9;
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+    }
+    .timeline { position: relative; padding: 10px 0; }
+    .timeline::before {
+      content: ''; position: absolute; top: 0; bottom: 0; left: 140px; width: 3px; background: #4ab3d9;
+    }
+    .timeline-item {
+      position: relative; margin-bottom: 25px; display: flex; align-items: flex-start;
+    }
+    .timeline-date {
+      width: 120px; text-align: right; padding-right: 30px; font-size: 14px; color: #000; font-weight: 600; line-height: 1.4;
+    }
+    .timeline-dot {
+      position: absolute; left: 133.5px; width: 12px; height: 12px; border-radius: 50%; background: #444; border: 2px solid #4ab3d9; top: 3px;
+    }
+    .timeline-content { padding-left: 30px; flex: 1; }
+    .timeline-status {
+      font-size: 18px; font-weight: 700; color: #888; border-bottom: 1px solid #ddd; padding-bottom: 5px; margin-bottom: 5px;
+    }
+
+    /* Calculator Styles */
+    .calc-card { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+    .tabs { display: flex; border-radius: 8px; overflow: hidden; margin-bottom: 15px; }
+    .tab { flex: 1; padding: 12px; text-align: center; cursor: pointer; background-color: #dedede; color: #333; font-weight: 600; }
+    .tab.active { background-color: #000; color: #fff; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; margin-bottom: 8px; font-weight: 700; font-size: 15px; }
+    .form-group input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; font-size: 16px; font-family: 'Sarabun'; }
+    .btn-calc { width: 100%; padding: 14px; background-color: #000; color: #fff; border: none; border-radius: 6px; font-size: 16px; font-weight: 600; font-family: 'Sarabun'; cursor: pointer; margin-top: 5px; }
+    #result-container { text-align: center; margin-top: 25px; }
+    #result { font-weight: 700; font-size: 18px; line-height: 1.4; }
+    .result-value { font-size: 22px; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .desktop-nav { display: none; }
+      .menu-icon { display: block; }
+      .timeline::before { left: 100px; }
+      .timeline-date { width: 80px; font-size: 12px; padding-right: 20px; }
+      .timeline-dot { left: 93.5px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+  <div class="sidebar" id="sidebar">
+    <div class="close-btn" onclick="toggleMenu()">✕</div>
+    <a class="nav-link nav-home active" onclick="switchPage('home')">Home</a>
+    <a class="nav-link nav-calc" onclick="switchPage('calc')">คำนวณค่าขนส่งตามขนาด</a>
+    <a>สำหรับค้นหาทั่วไป</a>
+    <a>login</a>
+  </div>
+
+  <div class="header">
+    <div class="logo">Track And Trace JAPAN</div>
+    <div class="desktop-nav">
+      <a class="nav-link nav-home active" onclick="switchPage('home')">Home</a>
+      <a class="nav-link nav-calc" onclick="switchPage('calc')">คำนวณค่าขนส่งตามขนาด</a>
+      <a>สำหรับค้นหาทั่วไป</a>
+      <a>login</a>
+      <span class="search-icon">🔍</span>
+    </div>
+    <div class="menu-icon" onclick="toggleMenu()">☰</div>
+  </div>
+
+  <div id="page-home" class="page active">
+    <div class="tracking-box">
+      <input type="text" id="tracking-input" placeholder="กรอกเลขแทรคกิ้ง...">
+      <button onclick="searchTracking()">ค้นหา</button>
+    </div>
+    <div id="tracking-result"></div>
+  </div>
+
+  <div id="page-calc" class="page">
+    <h2 style="text-align: center; margin-bottom: 20px;">คำนวณค่าส่งสินค้า</h2>
+    <div class="calc-card">
+      <div class="tabs">
+        <div class="tab active" onclick="switchCalcTab('volume')">ปริมาตร</div>
+        <div class="tab" onclick="switchCalcTab('weight')">น้ำหนัก</div>
+      </div>
+
+      <div id="volume" class="tab-content active">
+        <div class="form-group"><label>กว้าง (cm)</label><input type="number" id="w"></div>
+        <div class="form-group"><label>ยาว (cm)</label><input type="number" id="l"></div>
+        <div class="form-group"><label>สูง (cm)</label><input type="number" id="h"></div>
+        <button class="btn-calc" onclick="calcVolume()">คำนวณราคา</button>
+      </div>
+
+      <div id="weight" class="tab-content">
+        <div class="form-group"><label>น้ำหนัก (kg)</label><input type="number" id="kg"></div>
+        <div class="form-group"><label>ราคา / กก. (บาท)</label><input type="number" id="ratekg" placeholder="เช่น 430"></div>
+        <button class="btn-calc" onclick="calcWeight()">คำนวณราคา</button>
+      </div>
+    </div>
+    <div id="result-container"><div id="result"></div></div>
+  </div>
+
+  <script>
+    // --- ระบบ Navigation เปลี่ยนหน้า ---
+    function switchPage(pageId) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+      
+      document.getElementById('page-' + pageId).classList.add('active');
+      document.querySelectorAll('.nav-' + pageId).forEach(l => l.classList.add('active'));
+      
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('overlay').classList.remove('open');
+    }
+
+    function toggleMenu() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('overlay').classList.toggle('open');
+    }
+
+    // --- ระบบดึงข้อมูล Tracking API (Node.js) ---
+    function searchTracking() {
+      let trackingNo = document.getElementById('tracking-input').value.trim();
+      let resultDiv = document.getElementById('tracking-result');
+      
+      if (!trackingNo) {
+        alert('กรุณากรอกหมายเลข Tracking');
+        return;
+      }
+
+      resultDiv.innerHTML = '<p style="text-align:center;">กำลังค้นหาข้อมูล...</p>';
+
+      // เรียก API ผ่าน server.js ของเราเองแทน google.script.run
+      fetch(`/api/tracking/${trackingNo}`)
+        .then(response => response.json()) // แปลงเป็น JSON ทันที
+        .then(data => renderTrackingResult(data, trackingNo))
+        .catch(err => {
+          resultDiv.innerHTML = `<p style="color:red;text-align:center;">เกิดข้อผิดพลาด: ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้</p>`;
+          console.error(err);
+        });
+    }
+
+    function renderTrackingResult(data, trackingNo) {
+      let resultDiv = document.getElementById('tracking-result');
+
+      try {
+        if (data.success && data.trackings && data.trackings.length > 0) {
+          let html = `<div class="timeline-container">`;
+          html += `<div class="tracking-number-title">${trackingNo}</div>`;
+          html += `<div class="timeline">`;
+
+          data.trackings.forEach(item => {
+            let dateStr = item.updated_at || '';
+            let status = item.status_text || '';
+            
+            // ตัดบรรทัดเวลา
+            let formattedDate = dateStr.includes(':') ? dateStr.replace(' ', '<br>') : dateStr;
+
+            html += `
+              <div class="timeline-item">
+                <div class="timeline-date">${formattedDate}</div>
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                  <div class="timeline-status">${status}</div>
+                </div>
+              </div>
+            `;
+          });
+
+          html += `</div></div>`;
+          resultDiv.innerHTML = html;
+        } else {
+          resultDiv.innerHTML = '<p style="text-align:center; color:#888; margin-top: 20px;">ไม่พบข้อมูลพัสดุสำหรับหมายเลขนี้</p>';
+        }
+      } catch (e) {
+        resultDiv.innerHTML = '<p style="text-align:center; color:red; margin-top: 20px;">รูปแบบข้อมูลไม่ถูกต้อง</p>';
+        console.error("Data Parse Error:", e, data);
+      }
+    }
+
+    // --- ระบบคำนวณค่าขนส่ง ---
+    function switchCalcTab(tab) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      document.querySelector(`.tab[onclick="switchCalcTab('${tab}')"]`).classList.add('active');
+      document.getElementById(tab).classList.add('active');
+      document.getElementById('result').innerHTML = "";
+    }
+
+    function calcVolume() {
+      let w = parseFloat(document.getElementById('w').value) || 0;
+      let l = parseFloat(document.getElementById('l').value) || 0;
+      let h = parseFloat(document.getElementById('h').value) || 0;
+      let rate = 0.055; 
+      let price = w * l * h * rate;
+
+      if (price > 0) {
+        price = Math.ceil(price);
+        if (price < 300) price = 300;
+        document.getElementById('result').innerHTML = "ราคาโดยประมาณ<br><span class='result-value'>" + price.toLocaleString() + " บาท</span>";
+      } else {
+        document.getElementById('result').innerHTML = "กรุณากรอกข้อมูลให้ครบถ้วน";
+      }
+    }
+
+    function calcWeight() {
+      let kg = parseFloat(document.getElementById('kg').value) || 0;
+      let ratekg = parseFloat(document.getElementById('ratekg').value) || 0;
+      let price = kg * ratekg;
+
+      if (price > 0) {
+        price = Math.ceil(price);
+        if (price < 300) price = 300;
+        document.getElementById('result').innerHTML = "ราคาโดยประมาณ<br><span class='result-value'>" + price.toLocaleString() + " บาท</span>";
+      } else {
+        document.getElementById('result').innerHTML = "กรุณากรอกข้อมูลให้ครบถ้วน";
+      }
+    }
+  </script>
+</body>
+</html>
